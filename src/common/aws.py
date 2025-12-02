@@ -7,6 +7,7 @@ def get_endpoint():
     return None
 
 def get_resource(name):
+    """Devuelve un recurso boto3 apuntando a AWS o LocalStack según el entorno."""
     return boto3.resource(
         name,
         region_name=os.getenv("AWS_REGION", "us-east-1"),
@@ -14,6 +15,7 @@ def get_resource(name):
     )
 
 def get_client(name):
+    """Devuelve un cliente boto3 apuntando a AWS o LocalStack según el entorno."""
     return boto3.client(
         name,
         region_name=os.getenv("AWS_REGION", "us-east-1"),

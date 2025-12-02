@@ -16,6 +16,15 @@ def root():
 
 @app.post("/jobs")
 def create_job(payload: dict):
+    """
+    Procesa eventos de S3:
+
+    - Extrae el job_id de la key del objeto.
+    - Marca el job como PROCESSING.
+    - Simula el procesado.
+    - Marca el job como DONE y añade processed_at.
+    - Publica un mensaje en SNS (si hay topic configurado).
+    """
     job_id = str(uuid.uuid4())
     filename = payload.get("filename", "file.dat")
     description = payload.get("description", "")
@@ -49,5 +58,8 @@ def create_job(payload: dict):
 
 @app.get("/jobs/{job_id}")
 def get_job(job_id: str):
+    """
+    Devuelve el estado y metadatos de un job dado su job_id.
+    """
     res = jobs_table.get_item(Key={"job_id": job_id})
     return res.get("Item", {})

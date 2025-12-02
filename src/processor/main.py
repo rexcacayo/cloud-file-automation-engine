@@ -6,6 +6,15 @@ sns = get_client("sns")
 jobs_table = dynamodb.Table(os.getenv("JOBS_TABLE_NAME"))
 
 def lambda_handler(event, context):
+    """
+    Procesa eventos de S3:
+
+    - Extrae el job_id de la key del objeto.
+    - Marca el job como PROCESSING.
+    - Simula el procesado.
+    - Marca el job como DONE y añade processed_at.
+    - Publica un mensaje en SNS (si hay topic configurado).
+    """
     print("Received event:", event)
 
     for record in event.get("Records", []):
