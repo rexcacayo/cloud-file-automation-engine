@@ -1,0 +1,14 @@
+{
+  "Records": [
+    {
+      "s3": {
+        "bucket": {
+          "name": "automation-upload-bucket"
+        },
+        "object": {
+          "key": "jobs/58d7136b-642d-47a2-95a3-84aee692ec00/demo.csv"
+        }
+      }
+    }
+  ]
+}

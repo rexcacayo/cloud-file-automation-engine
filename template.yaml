@@ -1,0 +1,82 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Serverless Automation POC - File processing API + S3 trigger
+
+Globals:
+  Function:
+    Runtime: python3.11
+    Timeout: 30
+    MemorySize: 512
+
+Resources:
+
+  UploadBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: automation-upload-bucket
+
+  JobsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: jobs-table
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: job_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: job_id
+          KeyType: HASH
+
+  JobNotificationsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: job-notifications-topic
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: automation-api
+      CodeUri: src/
+      Handler: api.main.handler
+      Environment:
+        Variables:
+          JOBS_TABLE_NAME: !Ref JobsTable
+          UPLOAD_BUCKET_NAME: !Ref UploadBucket
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref JobsTable
+        - S3WritePolicy:
+            BucketName: !Ref UploadBucket
+      Events:
+        ApiRoot:
+          Type: Api
+          Properties:
+            Path: /
+            Method: ANY
+        ApiProxy:
+          Type: Api
+          Properties:
+            Path: /{proxy+}
+            Method: ANY
+
+  ProcessorFunction:            # 👈 ESTO ES LO NUEVO
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: file-processor
+      CodeUri: src/
+      Handler: processor.handler.lambda_handler
+      Environment:
+        Variables:
+          JOBS_TABLE_NAME: !Ref JobsTable
+          JOB_NOTIFICATIONS_TOPIC_ARN: !Ref JobNotificationsTopic
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref JobsTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt JobNotificationsTopic.TopicName
+      Events:                   # Esto es para cuando despliegues en AWS real
+        S3UploadEvent:
+          Type: S3
+          Properties:
+            Bucket: !Ref UploadBucket
+            Events: s3:ObjectCreated:*
