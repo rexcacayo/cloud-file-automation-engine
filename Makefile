@@ -19,7 +19,7 @@ help:
 	@echo "  make deploy           - sam deploy (AWS real)"
 
 build:
-	sam build
+	sam build --use-container
 
 local-api:
 	AWS_ENDPOINT_URL=$(AWS_ENDPOINT_URL) \
@@ -47,3 +47,28 @@ create-resources:
 
 deploy:
 	sam deploy --guided
+
+resetlibrary:
+	@echo "🔁 Limpiando librerías vendorizadas en src/..."
+	# Elimina directorios (librerías) que no sean api, common, ni processor
+	find src -maxdepth 1 -mindepth 1 -type d \
+	  ! -name api \
+	  ! -name common \
+	  ! -name processor \
+	  -exec rm -rf {} \;
+	# Elimina todos los archivos .py, .dist-info, .egg-info, etc. en la raíz de src/
+	# Esto incluye six.py y typing_extensions.py, y cualquier otra dependencia individual.
+	find src -maxdepth 1 -type f \
+	  ! -name "__init__.py" \
+	  -exec rm -f {} \;
+
+	@echo "🧩 Asegurando paquetes Python (__init__.py)..."
+	touch src/__init__.py src/api/__init__.py src/common/__init__.py src/processor/__init__.py
+
+	@echo "🧹 Eliminando entorno virtual .venv..."
+	rm -rf .venv
+
+	@echo "🧨 Eliminando artefactos de build de SAM (.aws-sam)..."
+	rm -rf .aws-sam
+
+	@echo "✅ resetlibrary completado. Vuelve a crear el venv, instala requirements y ejecuta 'sam build --use-container'."

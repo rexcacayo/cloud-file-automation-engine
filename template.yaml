@@ -59,12 +59,12 @@ Resources:
             Path: /{proxy+}
             Method: ANY
 
-  ProcessorFunction:            # 👈 ESTO ES LO NUEVO
+  ProcessorFunction:            
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: file-processor
       CodeUri: src/
-      Handler: processor.handler.lambda_handler
+      Handler: processor.main.lambda_handler
       Environment:
         Variables:
           JOBS_TABLE_NAME: !Ref JobsTable
@@ -74,7 +74,7 @@ Resources:
             TableName: !Ref JobsTable
         - SNSPublishMessagePolicy:
             TopicName: !GetAtt JobNotificationsTopic.TopicName
-      Events:                   # Esto es para cuando despliegues en AWS real
+      Events:                   
         S3UploadEvent:
           Type: S3
           Properties:

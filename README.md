@@ -199,7 +199,11 @@ curl -X PUT "<presigned_url>" \
 
 ## 3. Procesado manual en local
 
+Recordar que debes saber el id del job para usarlo dentro del evento a emular. 
+Comando sujerido 
 ``` bash
+aws s3 ls s3://automation-upload-bucket 
+
 sam local invoke ProcessorFunction \
   --event events/s3-put.json \
   --env-vars env.local.json

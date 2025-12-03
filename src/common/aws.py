@@ -3,6 +3,7 @@ import os
 
 def get_endpoint():
     if os.getenv("AWS_SAM_LOCAL"):
+        """Devuelve un la url de local para pruebas de SAM."""
         return "http://host.docker.internal:4566"
     return None
 
